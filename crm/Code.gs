@@ -72,6 +72,10 @@ function doPost(e) {
     const n = Number(cache.get(k) || 0);
     if (n >= 5) return json_({ ok: true }); // quietly drop floods
     cache.put(k, String(n + 1), 600);
+    // Overall cap too, so a bot rotating fake emails can't fill the Sheet: 40 website leads per 10 minutes.
+    const all = Number(cache.get('post_all') || 0);
+    if (all >= 40) return json_({ ok: true });
+    cache.put('post_all', String(all + 1), 600);
 
     let need = ps.need && ps.need.length ? ps.need : (body.need || get('need'));
     if (Array.isArray(need)) need = need.join(', ');
@@ -99,7 +103,16 @@ function onOpen() {
     .addToUi();
 }
 
+/**
+ * setup and the menu actions are public names (the Sheet menu needs that), so the web app could call them.
+ * Only allow them for someone signed in to Google with access to the Sheet: web visitors have no Google identity.
+ */
+function sheetOnly_() {
+  if (!Session.getActiveUser().getEmail()) throw new Error('Run this from the Google Sheet menu.');
+}
+
 function setup() {
+  sheetOnly_();
   const ss = SpreadsheetApp.getActive();
   PropertiesService.getScriptProperties().setProperty('SHEET_ID', ss.getId());
   Object.keys(SCHEMA).forEach((n) => plainText_(sheet_(n)));
@@ -135,12 +148,14 @@ function setup() {
 }
 
 function menuShowLink() {
+  sheetOnly_();
   const url = appUrl_();
   alert_(url ? 'CRM link:\n' + url : 'Not deployed yet. In Apps Script: Deploy → New deployment → Web app.');
 }
 
 /** Safety net for the founder: only someone with edit access to the Sheet can run this. */
 function menuResetFounder() {
+  sheetOnly_();
   const ui = SpreadsheetApp.getUi();
   const founders = read_('Users').filter((u) => u.role === 'founder');
   if (!founders.length) return alert_('No founder account yet. Run "Set up / repair" first.');

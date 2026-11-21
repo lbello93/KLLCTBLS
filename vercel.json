@@ -6,7 +6,9 @@
   "trailingSlash": true,
   "redirects": [
     { "source": "/exhibits", "destination": "/portfolio/", "permanent": true },
-    { "source": "/exhibits/:path*", "destination": "/portfolio/:path*", "permanent": true }
+    { "source": "/exhibits/:path*", "destination": "/portfolio/:path*", "permanent": true },
+    { "source": "/crm", "destination": "https://script.google.com/macros/s/AKfycbziNhxjyLQHGsEmUzmbih74C8G8HfLVDLGL8qoxKjdH9TQnRPxEKK0me05v2L8-0DMD/exec", "permanent": false },
+    { "source": "/crm/", "destination": "https://script.google.com/macros/s/AKfycbziNhxjyLQHGsEmUzmbih74C8G8HfLVDLGL8qoxKjdH9TQnRPxEKK0me05v2L8-0DMD/exec", "permanent": false }
   ],
   "headers": [
     {
