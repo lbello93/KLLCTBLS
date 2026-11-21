@@ -20,7 +20,7 @@ const SITE = {
   ogImage: '/assets/img/og-image.jpg',
   // Paste a form endpoint (Formspree, Basin, Getform, your API…) to receive form posts.
   // Left empty, the contact form opens the visitor's email app with the message pre-filled.
-  formEndpoint: '',
+  formEndpoint: 'https://script.google.com/macros/s/AKfycbziNhxjyLQHGsEmUzmbih74C8G8HfLVDLGL8qoxKjdH9TQnRPxEKK0me05v2L8-0DMD/exec',
   sameAs: [],                            // e.g. ['https://www.instagram.com/kllctbls/']
   lastmod: '2026-11-15',
 };

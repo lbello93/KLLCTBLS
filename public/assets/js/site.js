@@ -953,8 +953,12 @@
       btn.disabled = true; btn.textContent = 'Sending…';
       try {
         if (endpoint) {
-          const res = await fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-          if (!res.ok) throw new Error('send failed');
+          // Google Apps Script (kllctbls CRM) can't answer CORS preflights: send a simple urlencoded POST, no-cors.
+          const gas = /script\.google(usercontent)?\.com/.test(endpoint);
+          const res = await fetch(endpoint, gas
+            ? { method: 'POST', mode: 'no-cors', body: new URLSearchParams(new FormData(form)) }
+            : { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+          if (!gas && !res.ok) throw new Error('send failed');
         } else {
           const lines = ['Name: ' + name, 'Email: ' + email, 'Company / show: ' + get('company'), 'Phone: ' + get('phone'), 'Need: ' + need, 'Budget: ' + get('budget'), 'Heard via: ' + get('hear'), '', message];
           location.href = 'mailto:' + form.dataset.mailto + '?subject=' + encodeURIComponent('Book a call — ' + need + (get('company') ? ' · ' + get('company') : '')) + '&body=' + encodeURIComponent(lines.join('\n'));
