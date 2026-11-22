@@ -31,6 +31,7 @@ const LEAD_EDITABLE = ['business', 'service', 'pocName', 'pocPhone', 'pocEmail',
 const PARTNER_FIELDS = ['id', 'createdAt', 'source', 'business', 'service', 'pocName', 'stage', 'ownerId', 'partnerIds', 'presentationAt', 'updatedAt', 'closedAt'];
 const SESSION_TTL = 6 * 60 * 60; // seconds (CacheService maximum)
 const HOUR = 3600 * 1000;
+const SERVICES_ = ['Sponsorship', 'Design', 'Tech']; // the website form's "What do you need?" options
 
 const DEFAULTS = {
   companyName: 'kllctbls',
@@ -52,7 +53,7 @@ const DEFAULTS = {
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('Index')
     .setTitle('kllctbls CRM')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover');
 }
 
 /** Website contact form → new lead at the "Call" stage. */
@@ -67,6 +68,17 @@ function doPost(e) {
     const name = get('name'), email = get('email').toLowerCase();
     if (!name || !/^\S+@\S+\.\S+$/.test(email)) return json_({ ok: false, error: 'Name and a valid email are required.' });
 
+    // Spam bots post straight to this URL and skip the website's script. The site adds "_k" (when the page
+    // was opened); require it, at least 3 seconds old and no more than 2 days old. Drop silently otherwise.
+    const opened = Number((/^kl\.(\d{13})$/.exec(get('_k')) || [])[1]);
+    const age = Date.now() - opened;
+    if (!opened || age < 3000 || age > 2 * 864e5) return json_({ ok: true });
+
+    // The website always sends at least one known service; anything else is a bot.
+    let need = ps.need && ps.need.length ? ps.need : (body.need || get('need'));
+    need = (Array.isArray(need) ? need : String(need).split(/,\s*/)).filter((x) => SERVICES_.indexOf(x) >= 0);
+    if (!need.length) return json_({ ok: true });
+
     const cache = CacheService.getScriptCache();
     const k = 'post_' + email;
     const n = Number(cache.get(k) || 0);
@@ -77,11 +89,8 @@ function doPost(e) {
     if (all >= 40) return json_({ ok: true });
     cache.put('post_all', String(all + 1), 600);
 
-    let need = ps.need && ps.need.length ? ps.need : (body.need || get('need'));
-    if (Array.isArray(need)) need = need.join(', ');
-
     const id = withLock_(() => createLead_({
-      source: 'Website', business: get('company') || name, service: need, pocName: name, pocPhone: get('phone'),
+      source: 'Website', business: get('company') || name, service: need.join(', '), pocName: name, pocPhone: get('phone'),
       pocEmail: email, message: get('message'), budget: get('budget'), heardVia: get('hear'),
     }, null, 'call'));
     try { notifyNewLead_(id); } catch (err) { console.error(err); }

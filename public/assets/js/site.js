@@ -934,6 +934,7 @@
       if (input && input.setAttribute && !(input instanceof RadioNodeList)) input.setAttribute('aria-invalid', msg ? 'true' : 'false');
     };
     const get = (n) => (form.elements[n] ? String(form.elements[n].value || '').trim() : '');
+    const formOpenedAt = Date.now();
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = get('name'), email = get('email'), message = get('message'), need = [...form.querySelectorAll('input[name="need"]:checked')].map((c) => c.value).join(', ');
@@ -955,8 +956,11 @@
         if (endpoint) {
           // Google Apps Script (kllctbls CRM) can't answer CORS preflights: send a simple urlencoded POST, no-cors.
           const gas = /script\.google(usercontent)?\.com/.test(endpoint);
+          const body = new URLSearchParams(new FormData(form));
+          // Proof this came from a real visit to the page: bots that post straight to the endpoint don't run this script.
+          body.append('_k', 'kl.' + formOpenedAt);
           const res = await fetch(endpoint, gas
-            ? { method: 'POST', mode: 'no-cors', body: new URLSearchParams(new FormData(form)) }
+            ? { method: 'POST', mode: 'no-cors', body }
             : { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
           if (!gas && !res.ok) throw new Error('send failed');
         } else {

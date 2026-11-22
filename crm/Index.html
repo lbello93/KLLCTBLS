@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>kllctbls CRM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -126,7 +126,7 @@ textarea.input { resize: vertical; min-height: 84px; line-height: 1.5; }
 .side__tools { display: flex; gap: 4px; border-top: 1px solid var(--line); padding-top: 8px; }
 .side__tools .icon-btn { flex: 1; width: auto; height: 32px; }
 .side__me .av { --s: 34px; }
-.main { min-width: 0; display: flex; flex-direction: column; }
+.main { min-width: 0; display: flex; flex-direction: column; overflow-x: clip; }
 .top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; padding: 14px 28px; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid transparent; }
 .top.scrolled { border-bottom-color: var(--line); }
 .search { position: relative; flex: 1; max-width: 420px; }
@@ -161,15 +161,15 @@ textarea.input { resize: vertical; min-height: 84px; line-height: 1.5; }
 .kpi--alert { border-color: color-mix(in srgb, var(--red) 40%, var(--line)); }
 .kpi--alert .kpi__v { color: var(--red); }
 .dash { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; }
-.dash > div { display: grid; gap: 16px; align-content: start; }
-@media (max-width: 1180px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dash { grid-template-columns: 1fr; } }
+.dash > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; min-width: 0; }
+@media (max-width: 1180px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dash { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 480px) { .kpis { grid-template-columns: 1fr 1fr; gap: 10px; } .kpi { padding: 12px 14px; } .kpi__v { font-size: 24px; } }
 .funnel { display: grid; gap: 10px; }
 .funnel__row { display: grid; grid-template-columns: 130px minmax(0, 1fr) 36px; align-items: center; gap: 12px; font-size: 13px; cursor: pointer; }
 .funnel__bar { height: 10px; border-radius: 999px; background: var(--sunk); overflow: hidden; }
 .funnel__bar i { display: block; height: 100%; border-radius: inherit; background: var(--c); min-width: 4px; transition: width .5s ease; }
 .funnel__row b { text-align: right; font-variant-numeric: tabular-nums; }
-.list { display: grid; }
+.list { display: grid; grid-template-columns: minmax(0, 1fr); }
 .li { display: flex; align-items: center; gap: 12px; padding: 11px 4px; border-top: 1px solid var(--line); cursor: pointer; border-radius: 8px; }
 .li:first-child { border-top: 0; }
 .li:hover { background: var(--surface-2); }
@@ -273,13 +273,13 @@ tbody tr:last-child td { border-bottom: 0; }
 
 /* ── Modal & toast ── */
 .modal-wrap { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgba(17,10,26,.45); animation: fade .15s ease; }
-.modal { width: min(520px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; background: var(--surface); border-radius: 20px; box-shadow: var(--shadow-lg); animation: pop .2s cubic-bezier(.2,.8,.2,1); }
+.modal { position: relative; width: min(520px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; background: var(--surface); border-radius: 20px; box-shadow: var(--shadow-lg); animation: pop .2s cubic-bezier(.2,.8,.2,1); }
 .modal--wide { width: min(680px, 100%); }
 .modal__h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 22px 6px; }
 .modal__h h3 { font-size: 18px; }
 .modal__h p { margin: 4px 0 0; color: var(--muted); }
 .modal__b { padding: 12px 22px; display: grid; gap: 14px; }
-.modal__f { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 22px 20px; }
+.modal__f { position: sticky; bottom: 0; z-index: 1; display: flex; justify-content: flex-end; gap: 8px; padding: 12px 22px 20px; background: var(--surface); }
 @keyframes fade { from { opacity: 0; } }
 @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } }
 .secret { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-radius: 12px; background: var(--sunk); font: 600 20px/1 ui-monospace, 'SFMono-Regular', Consolas, monospace; letter-spacing: .06em; }
@@ -297,6 +297,89 @@ tbody tr:last-child td { border-bottom: 0; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .banner { padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; background: color-mix(in srgb, var(--amber) 15%, var(--surface)); color: var(--ink); border: 1px solid color-mix(in srgb, var(--amber) 35%, transparent); }
 .copy { cursor: pointer; }
+/* ── Phone ── */
+.tabbar { display: none; }
+.only-m { display: none; }
+@media (hover: none) { .lead-card:hover { transform: none; } }
+@media (max-width: 720px) {
+  .only-m { display: inline; } .only-d { display: none; }
+  body { font-size: 15px; }
+  .input, select.input, textarea.input { font-size: 16px; } /* stops iOS zooming into fields */
+  .icon-btn { width: 40px; height: 40px; }
+  /* top bar: the menu moves to the tab bar, search gets the room, New lead becomes a + button */
+  .menu-btn, .top .grow { display: none; }
+  .top { padding: 10px 12px; padding-top: max(10px, env(safe-area-inset-top)); gap: 10px; }
+  .search { max-width: none; }
+  .top [data-a="newLead"] { width: 42px; height: 42px; padding: 0; border-radius: 12px; flex: none; }
+  .top [data-a="newLead"] span { display: none; }
+  .view { padding: 4px 12px calc(92px + env(safe-area-inset-bottom)); }
+  .page-h { margin: 8px 0 14px; }
+  .page-h h1 { font-size: 22px; }
+  .card__h { padding: 14px 14px 0; } .card__b { padding: 12px 14px 14px; }
+  /* bottom tab bar */
+  .tabbar { position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
+  .tabbar a { position: relative; display: grid; justify-items: center; gap: 2px; padding: 6px 0 4px; border-radius: 12px; font-size: 11px; font-weight: 600; color: var(--muted); text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .tabbar a svg { width: 22px; height: 22px; }
+  .tabbar a[aria-current="page"] { color: var(--brand); }
+  .tabbar .badge { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 5px; border-radius: 999px; background: var(--red); color: #fff; font-size: 10px; display: grid; place-items: center; }
+  .toasts { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  /* dashboard */
+  .funnel__row { grid-template-columns: 112px minmax(0, 1fr) 28px; gap: 10px; }
+  .li { padding: 12px 2px; }
+  /* pipeline: one stage per screen, swipe between them */
+  .board { grid-auto-columns: 86%; scroll-snap-type: x mandatory; margin: 0 -12px; padding: 0 12px 12px; scroll-padding: 0 12px; }
+  .col { min-height: 300px; }
+  /* filters scroll sideways instead of stacking */
+  .filters { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px 12px; padding: 0 12px 2px; scrollbar-width: none; }
+  .filters::-webkit-scrollbar { display: none; }
+  .filters .input, .filters .btn { flex: none; }
+  /* tables become cards */
+  .t-leads thead, .t-team thead { display: none; }
+  .t-leads, .t-leads tbody, .t-team, .t-team tbody { display: block; }
+  .t-leads tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; padding: 14px; border-bottom: 1px solid var(--line); }
+  .t-leads tr:last-child { border-bottom: 0; }
+  .t-leads td { display: block; padding: 0; border: 0; max-width: none !important; }
+  .t-leads .c-lead { grid-column: 1; grid-row: 1; min-width: 0; }
+  .t-leads .c-lead .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .t-leads .c-stage { grid-column: 2; grid-row: 1; align-self: start; }
+  .t-leads .c-next { grid-column: 1 / -1; grid-row: 3; min-width: 0; }
+  .t-leads .c-next:has(> .muted:only-child) { display: none; }
+  .t-leads .c-svc { grid-column: 1; grid-row: 2; align-self: center; }
+  .t-leads .c-team { grid-column: 2; grid-row: 2; justify-self: end; align-self: center; }
+  .t-leads .c-src, .t-leads .c-date { display: none; }
+  .t-team tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 14px; border-bottom: 1px solid var(--line); }
+  .t-team tr:last-child { border-bottom: 0; }
+  .t-team td { display: block; padding: 0; border: 0; }
+  .t-team .c-person { grid-column: 1 / -1; min-width: 0; }
+  .t-team .c-person .muted { overflow-wrap: anywhere; }
+  .t-team .c-role { grid-column: 1; } .t-team .c-role select { width: 100% !important; }
+  .t-team .c-status { grid-column: 2; align-self: center; }
+  .t-team .c-n, .t-team .c-last { display: none; }
+  .t-team .c-actions { grid-column: 1 / -1; }
+  .t-team .c-actions .row { justify-content: stretch !important; }
+  .t-team .c-actions .btn { flex: 1; height: 38px; }
+  /* tasks */
+  .task { padding: 14px 2px; }
+  .check { width: 24px; height: 24px; }
+  .page-h > .row { width: 100%; }
+  .page-h .seg { flex: 1; } .page-h .seg button { flex: 1; padding: 8px 10px; }
+  /* lead panel */
+  .dr-head { padding: 14px 16px 12px; padding-top: max(14px, env(safe-area-inset-top)); }
+  .dr-head h2 { font-size: 19px; }
+  .dr-body { padding: 14px 14px calc(28px + env(safe-area-inset-bottom)); }
+  .next { padding: 16px; }
+  .next .row .btn { flex: 1 1 auto; height: 44px; }
+  .contact a { padding: 10px 12px; }
+  /* forms slide up from the bottom, with the buttons always in reach */
+  .modal-wrap { place-items: end stretch; padding: 0; }
+  .modal, .modal--wide { width: 100%; max-height: 92dvh; border-radius: 22px 22px 0 0; animation: sheet .25s cubic-bezier(.2,.8,.2,1); }
+  .modal__h { padding: 20px 16px 4px; }
+  .modal__h::before { content: ''; position: absolute; left: 50%; top: 8px; width: 38px; height: 4px; margin-left: -19px; border-radius: 99px; background: var(--line-2); }
+  .modal__b { padding: 10px 16px; }
+  .modal__f { padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+  .modal__f .btn { flex: 1; height: 46px; }
+}
+@keyframes sheet { from { transform: translateY(40px); opacity: .4; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -497,12 +580,21 @@ function renderShell() {
       </header>
       <main class="view" id="view"></main>
     </div>
+    <nav class="tabbar" id="tabbar" aria-label="Main"></nav>
   </div>`;
   $('#q').addEventListener('input', (e) => { S.q = e.target.value; if (S.view !== 'leads' && S.view !== 'pipeline' && S.q) go('leads', true); else renderView(); });
   addEventListener('scroll', () => { const t = $('#top'); if (t) t.classList.toggle('scrolled', scrollY > 4); }, { passive: true });
   renderSide(); renderView();
 }
+function renderTabbar() {
+  const t = $('#tabbar'); if (!t) return;
+  const short = { dashboard: 'Home', pipeline: 'Pipeline', leads: isStaff() ? 'Leads' : 'My leads', tasks: 'Tasks' };
+  const more = !short[S.view];
+  t.innerHTML = navItems().filter(([k]) => short[k]).map(([k, , icon, badge]) => `<a data-a="go" data-v="${k}" ${S.view === k ? 'aria-current="page"' : ''}>${ic(icon)}<span>${short[k]}</span>${badge ? `<span class="badge">${badge}</span>` : ''}</a>`).join('')
+    + `<a data-a="toggleNav" ${more ? 'aria-current="page"' : ''}>${ic('menu')}<span>More</span></a>`;
+}
 function renderSide() {
+  renderTabbar();
   const u = me();
   $('#side').innerHTML = `
     <div class="logo"><span class="logo__mark">KL</span> kllctbls <span class="tag" style="margin-left:2px">CRM</span></div>
@@ -594,7 +686,7 @@ function vPipeline() {
   const L = searchLeads(D().leads);
   const cols = S.showLost ? STAGES : STAGES.filter((s) => s.k !== 'lost');
   return `
-  <div class="page-h"><div><h1 class="h-d">Pipeline</h1><p>${isStaff() ? 'Drag a card to move it to the next stage.' : 'Leads you are attached to.'}</p></div>
+  <div class="page-h"><div><h1 class="h-d">Pipeline</h1><p>${isStaff() ? '<span class="only-d">Drag a card to move it to the next stage.</span><span class="only-m">Swipe between stages. Tap a lead to move it on.</span>' : 'Leads you are attached to.'}</p></div>
     <div class="row"><button class="btn btn--sm" data-a="toggleLost">${S.showLost ? 'Hide' : 'Show'} lost (${D().leads.filter((l) => l.stage === 'lost').length})</button></div></div>
   <div class="board">
     ${cols.map((s) => { const items = L.filter((l) => l.stage === s.k).sort((a, b) => s.k === 'call' ? ms(a.callDueAt) - ms(b.callDueAt) : ms(b.updatedAt) - ms(a.updatedAt)); return `
@@ -646,16 +738,16 @@ function vLeads() {
     ${Object.values(f).some(Boolean) ? `<button class="btn btn--sm btn--ghost" data-a="clearFilters">Clear filters</button>` : ''}
   </div>
   <div class="card table-wrap">
-    ${L.length ? `<table>
+    ${L.length ? `<table class="t-leads">
       <thead><tr><th>Lead</th><th>Service</th><th>Stage</th><th>Next step</th>${isStaff() ? '<th>Source</th>' : ''}<th>Team</th><th>Created</th></tr></thead>
       <tbody>${L.map((l) => { const t = openTasks(l.id)[0]; return `<tr data-a="openLead" data-id="${l.id}" tabindex="0">
-        <td><div style="font-weight:700">${esc(l.business)}</div><div class="muted" style="font-size:12.5px">${esc(l.pocName)}${l.pocEmail ? ' · ' + esc(l.pocEmail) : ''}</div></td>
-        <td><div class="row wrap" style="gap:4px">${svcTags(l.service) || '<span class="muted">—</span>'}</div></td>
-        <td>${chip(l.stage)}</td>
-        <td style="max-width:240px">${sla(l) || (t ? `<div class="ell ${dueCls(t.dueAt)}" style="font-size:13px">${esc(t.title)}</div><div class="muted" style="font-size:12px">${rel(t.dueAt)} · ${esc(uname(t.assigneeId))}</div>` : '<span class="muted">—</span>')}</td>
-        ${isStaff() ? `<td><span class="tag">${esc(l.source)}</span></td>` : ''}
-        <td><span class="av-stack">${l.ownerId ? av(l.ownerId, 26) : ''}${ids(l.partnerIds).map((p) => av(p, 26)).join('')}</span></td>
-        <td class="muted" style="white-space:nowrap">${rel(l.createdAt)}</td></tr>`; }).join('')}</tbody>
+        <td class="c-lead"><div style="font-weight:700">${esc(l.business)}</div><div class="muted" style="font-size:12.5px">${esc(l.pocName)}${l.pocEmail ? ' · ' + esc(l.pocEmail) : ''}</div></td>
+        <td class="c-svc"><div class="row wrap" style="gap:4px">${svcTags(l.service) || '<span class="muted">—</span>'}</div></td>
+        <td class="c-stage">${chip(l.stage)}</td>
+        <td class="c-next" style="max-width:240px">${sla(l) || (t ? `<div class="ell ${dueCls(t.dueAt)}" style="font-size:13px">${esc(t.title)}</div><div class="muted" style="font-size:12px">${rel(t.dueAt)} · ${esc(uname(t.assigneeId))}</div>` : '<span class="muted">—</span>')}</td>
+        ${isStaff() ? `<td class="c-src"><span class="tag">${esc(l.source)}</span></td>` : ''}
+        <td class="c-team"><span class="av-stack">${l.ownerId ? av(l.ownerId, 26) : ''}${ids(l.partnerIds).map((p) => av(p, 26)).join('')}</span></td>
+        <td class="c-date muted" style="white-space:nowrap">${rel(l.createdAt)}</td></tr>`; }).join('')}</tbody>
     </table>` : `<div class="empty"><b>No leads here</b>${S.q || Object.values(f).some(Boolean) ? 'Try a different search or filter.' : 'New website enquiries land here automatically.'}</div>`}
   </div>`;
 }
@@ -703,15 +795,15 @@ function vTeam() {
   return `
   <div class="page-h"><div><h1 class="h-d">Team & partners</h1><p>Founders and team members see every lead. External partners only see leads they're attached to.</p></div>
     <button class="btn btn--primary" data-a="newUser">${ic('plus', 16)} Add person</button></div>
-  <div class="card table-wrap"><table>
+  <div class="card table-wrap"><table class="t-team">
     <thead><tr><th>Person</th><th>Role</th><th>Status</th><th>Leads</th><th>Last sign-in</th><th></th></tr></thead>
     <tbody>${U.map((u) => { const n = u.role === 'partner' ? D().leads.filter((l) => ids(l.partnerIds).includes(u.id)).length : D().leads.filter((l) => l.ownerId === u.id && OPEN.includes(l.stage)).length; const self = u.id === me().id; return `<tr style="cursor:default">
-      <td><div class="row">${av(u.id, 34, false)}<div><div style="font-weight:700">${esc(u.name)}${self ? ' <span class="tag">You</span>' : ''}</div><div class="muted" style="font-size:12.5px">${esc(u.email)}</div></div></div></td>
-      <td><select class="input" style="min-height:34px;padding:5px 8px;width:auto" data-role="${u.id}" ${self ? 'disabled' : ''} aria-label="Role for ${esc(u.name)}">${Object.entries(ROLE).map(([k, v]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
-      <td>${u.active === 'yes' ? `<span class="chip" style="--c:var(--green)">Active</span>` : `<span class="chip" style="--c:var(--slate)">Disabled</span>`}${u.mustChange === 'yes' && u.active === 'yes' ? ' <span class="tag" title="Has not set their own password yet">Temp password</span>' : ''}</td>
-      <td class="muted">${n} ${u.role === 'partner' ? 'attached' : 'owned'}</td>
-      <td class="muted" style="white-space:nowrap">${u.lastLogin ? rel(u.lastLogin) : 'Never'}</td>
-      <td><div class="row" style="justify-content:flex-end">
+      <td class="c-person"><div class="row">${av(u.id, 34, false)}<div><div style="font-weight:700">${esc(u.name)}${self ? ' <span class="tag">You</span>' : ''}</div><div class="muted" style="font-size:12.5px">${esc(u.email)}</div></div></div></td>
+      <td class="c-role"><select class="input" style="min-height:34px;padding:5px 8px;width:auto" data-role="${u.id}" ${self ? 'disabled' : ''} aria-label="Role for ${esc(u.name)}">${Object.entries(ROLE).map(([k, v]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+      <td class="c-status">${u.active === 'yes' ? `<span class="chip" style="--c:var(--green)">Active</span>` : `<span class="chip" style="--c:var(--slate)">Disabled</span>`}${u.mustChange === 'yes' && u.active === 'yes' ? ' <span class="tag" title="Has not set their own password yet">Temp password</span>' : ''}</td>
+      <td class="c-n muted">${n} ${u.role === 'partner' ? 'attached' : 'owned'}</td>
+      <td class="c-last muted" style="white-space:nowrap">${u.lastLogin ? rel(u.lastLogin) : 'Never'}</td>
+      <td class="c-actions"><div class="row" style="justify-content:flex-end">
         <button class="btn btn--sm" data-a="resetPw" data-id="${u.id}">${ic('key', 14)} Reset password</button>
         ${self ? '' : `<button class="btn btn--sm btn--ghost" data-a="toggleUser" data-id="${u.id}">${u.active === 'yes' ? 'Disable' : 'Enable'}</button>`}
       </div></td></tr>`; }).join('')}</tbody>
