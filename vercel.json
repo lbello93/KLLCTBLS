@@ -7,8 +7,8 @@
   "redirects": [
     { "source": "/exhibits", "destination": "/portfolio/", "permanent": true },
     { "source": "/exhibits/:path*", "destination": "/portfolio/:path*", "permanent": true },
-    { "source": "/crm", "destination": "https://script.google.com/macros/s/AKfycbziNhxjyLQHGsEmUzmbih74C8G8HfLVDLGL8qoxKjdH9TQnRPxEKK0me05v2L8-0DMD/exec", "permanent": false },
-    { "source": "/crm/", "destination": "https://script.google.com/macros/s/AKfycbziNhxjyLQHGsEmUzmbih74C8G8HfLVDLGL8qoxKjdH9TQnRPxEKK0me05v2L8-0DMD/exec", "permanent": false }
+    { "source": "/crm", "destination": "https://script.google.com/macros/s/AKfycbyIIdnYC04Y_ZZBau1a1jPSZtmh3IX9RTWzE1IPxC5wAhmtM7H5VZFl0h6oEPO5U163/exec", "permanent": false },
+    { "source": "/crm/", "destination": "https://script.google.com/macros/s/AKfycbyIIdnYC04Y_ZZBau1a1jPSZtmh3IX9RTWzE1IPxC5wAhmtM7H5VZFl0h6oEPO5U163/exec", "permanent": false }
   ],
   "headers": [
     {

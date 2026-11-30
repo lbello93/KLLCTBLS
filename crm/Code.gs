@@ -42,7 +42,7 @@ const DEFAULTS = {
   notifyEmails: '',
   brochureUrl: '',
   // The live web app link used in emails. Google's own lookup can return an old deployment.
-  crmUrl: 'https://script.google.com/macros/s/AKfycbziNhxjyLQHGsEmUzmbih74C8G8HfLVDLGL8qoxKjdH9TQnRPxEKK0me05v2L8-0DMD/exec',
+  crmUrl: 'https://script.google.com/macros/s/AKfycbyIIdnYC04Y_ZZBau1a1jPSZtmh3IX9RTWzE1IPxC5wAhmtM7H5VZFl0h6oEPO5U163/exec',
   partnersSeeContacts: 'yes',
   notifyPartners: 'yes',
   notifyAssignees: 'yes',
@@ -105,6 +105,12 @@ function doPost(e) {
 /* ───────────────────────── Sheet menu & setup ───────────────────────── */
 
 function onOpen() {
+  // A copied Sheet brings the old Sheet's SHEET_ID with it: always point at the Sheet this script lives in.
+  try {
+    const p = PropertiesService.getScriptProperties();
+    const id = SpreadsheetApp.getActive().getId();
+    if (p.getProperty('SHEET_ID') !== id) p.setProperty('SHEET_ID', id);
+  } catch (e) { /* not allowed in this context; Set up / repair does the same */ }
   SpreadsheetApp.getUi().createMenu('kllctbls CRM')
     .addItem('Set up / repair', 'setup')
     .addItem('Show CRM link', 'menuShowLink')
@@ -160,7 +166,9 @@ function setup() {
 function menuShowLink() {
   sheetOnly_();
   const url = appUrl_();
-  alert_(url ? 'CRM link:\n' + url : 'Not deployed yet. In Apps Script: Deploy → New deployment → Web app.');
+  const book = book_();
+  const where = '\n\nReading data from: ' + book.getName() + (book.getId() === SpreadsheetApp.getActive().getId() ? ' (this Sheet)' : ' (a DIFFERENT Sheet: run Set up / repair here to fix)');
+  alert_((url ? 'CRM link:\n' + url : 'Not deployed yet. In Apps Script: Deploy → New deployment → Web app.') + where);
 }
 
 /** Safety net for the founder: only someone with edit access to the Sheet can run this. */
@@ -599,7 +607,9 @@ function findLead_(id, u) {
 
 function nextLeadId_() {
   const p = PropertiesService.getScriptProperties();
-  const n = Number(p.getProperty('LEAD_SEQ') || 1000) + 1;
+  // Continue from the highest number already in the Sheet, so copied-in leads never get reused numbers.
+  const top = read_('Leads').reduce((m, l) => Math.max(m, Number(String(l.id).replace(/\D/g, '')) || 0), 1000);
+  const n = Math.max(Number(p.getProperty('LEAD_SEQ') || 1000), top) + 1;
   p.setProperty('LEAD_SEQ', String(n));
   return 'KL-' + n;
 }

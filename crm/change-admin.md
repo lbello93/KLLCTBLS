@@ -68,5 +68,5 @@ The current link keeps running as the old owner, so it cannot be handed over. Ev
 - **CRM logins stay the same.** Founder, team and partner logins live in the Users tab, so nobody needs a new password.
 - **Emails change sender.** New-lead, task and late-call emails are sent from the new owner's Gmail. A free Gmail account can send about 100 emails a day.
 - **Company accounts limit transfers.** Google Workspace only allows ownership transfers inside the same organization. Personal Gmail to personal Gmail works normally.
-- **Avoid "Make a copy".** It leaves the lead number counter behind, so new leads would restart at KL-1001 and repeat existing numbers. Fix the code to continue from the highest existing number before using a copy.
+- **Starting on a new Sheet instead?** Old leads, tasks and logins stay in the old Sheet. Copy the rows from each tab (Leads, Tasks, Activity, Users) into the same tab of the new Sheet, below the headers. New lead numbers continue from the highest copied number. Then set `crmUrl` in the new Sheet's Settings tab to the new link.
 - **Lost the founder password?** The new owner can reset it from the Sheet with **kllctbls CRM → Reset founder password**.
