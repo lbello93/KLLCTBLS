@@ -99,6 +99,8 @@ textarea.input { resize: vertical; min-height: 84px; line-height: 1.5; }
 .login__art { position: relative; overflow: hidden; padding: 44px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; background: radial-gradient(120% 90% at 0% 0%, #8B5CF6 0%, #5B21B6 45%, #2E0A4F 100%); }
 .login__art::after { content: ''; position: absolute; inset: auto -20% -40% auto; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(circle, rgba(238,31,123,.55), transparent 65%); filter: blur(10px); }
 .logo { display: inline-flex; align-items: center; gap: 10px; font-family: var(--f-d); font-weight: 700; font-size: 18px; letter-spacing: .02em; }
+.logo__img { display: block; height: 44px; width: auto; }
+.logo__img--lg { height: 64px; }
 .logo__mark { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(135deg, #EE1F7B, #8B5CF6); color: #fff; font-size: 13px; box-shadow: 0 8px 20px -8px rgba(238,31,123,.8); }
 .login__flow { position: relative; z-index: 1; display: grid; gap: 10px; max-width: 360px; }
 .login__step { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(6px); font-weight: 600; }
@@ -271,6 +273,24 @@ tbody tr:last-child td { border-bottom: 0; }
 .tl__note { margin-top: 4px; padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); white-space: pre-wrap; }
 .tl__m { font-size: 12px; color: var(--muted); }
 
+/* ── Task timeline (lead panel) ── */
+.ttl, .ttl ol { list-style: none; margin: 0; padding: 0; }
+.ttl__label { display: block; margin: 2px 0 10px 92px; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.ttl__g--late .ttl__label { color: var(--red); }
+.ttl__i { position: relative; display: grid; grid-template-columns: 72px 20px minmax(0, 1fr); padding-bottom: 16px; }
+.ttl__i::before { content: ''; position: absolute; left: 81px; top: 16px; bottom: -4px; width: 2px; background: var(--line-2); }
+.ttl__g:last-child .ttl__i:last-child::before { display: none; }
+.ttl__when { padding-right: 10px; text-align: right; font-size: 12px; line-height: 1.3; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ttl__when b { display: block; font-size: 13px; color: var(--ink); }
+.ttl__dot { position: relative; z-index: 1; width: 12px; height: 12px; margin: 4px 0 0 4px; border-radius: 50%; background: var(--surface); border: 2.5px solid var(--brand-2); }
+.ttl__i--late .ttl__dot { border-color: var(--red); background: var(--red); }
+.ttl__i--today .ttl__dot { border-color: var(--amber); }
+.ttl__i--done .ttl__dot { border-color: var(--green); background: var(--green); }
+.ttl__body { min-width: 0; padding-left: 8px; }
+.ttl__done { text-decoration: line-through; color: var(--muted); }
+.rcpt { display: flex; flex-wrap: wrap; gap: 8px; }
+.rcpt .person { padding-left: 12px; }
+
 /* ── Modal & toast ── */
 .modal-wrap { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgba(17,10,26,.45); animation: fade .15s ease; }
 .modal { position: relative; width: min(520px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; background: var(--surface); border-radius: 20px; box-shadow: var(--shadow-lg); animation: pop .2s cubic-bezier(.2,.8,.2,1); }
@@ -400,8 +420,9 @@ const STAGES = [
   { k: 'presentation', label: 'Presentation', c: 'var(--brand-2)' },
   { k: 'final', label: 'Final call', c: 'var(--blue)' },
   { k: 'won', label: 'Signed', c: 'var(--green)' },
-  { k: 'lost', label: 'Lost', c: 'var(--slate)' },
+  { k: 'lost', label: 'Dead lead', c: 'var(--slate)' },
 ];
+const LOGO = 'data:image/webp;base64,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';
 const SM = Object.fromEntries(STAGES.map((s) => [s.k, s]));
 const FLOW = ['call', 'brochure', 'awaiting', 'presentation', 'final', 'won'];
 const OPEN = ['call', 'brochure', 'awaiting', 'presentation', 'final'];
@@ -447,7 +468,7 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} },
 };
-const S = { token: store.get('kl_crm_token'), data: null, view: store.get('kl_crm_view') || 'dashboard', q: '', f: { stage: '', source: '', service: '', owner: '' }, lead: null, taskScope: 'mine', taskShow: 'open', showLost: false };
+const S = { token: store.get('kl_crm_token'), data: null, view: store.get('kl_crm_view') || 'dashboard', q: '', f: { stage: '', source: '', service: '', owner: '' }, lead: null, leadTab: 'active', taskScope: 'mine', taskShow: 'open', showLost: false };
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -528,7 +549,7 @@ function renderLogin(msg) {
   $('#root').innerHTML = `
   <div class="login">
     <section class="login__art">
-      <div class="logo"><span class="logo__mark">KL</span> kllctbls</div>
+      <div class="logo"><img class="logo__img logo__img--lg" src="${LOGO}" alt="kllctbls"></div>
       <div class="login__flow" aria-hidden="true">
         <div class="login__step"><b>1</b> Lead comes in</div>
         <div class="login__step"><b>2</b> Call within 1 hour</div>
@@ -597,7 +618,7 @@ function renderSide() {
   renderTabbar();
   const u = me();
   $('#side').innerHTML = `
-    <div class="logo"><span class="logo__mark">KL</span> kllctbls <span class="tag" style="margin-left:2px">CRM</span></div>
+    <div class="logo"><img class="logo__img" src="${LOGO}" alt="kllctbls"><span class="tag">CRM</span></div>
     <nav class="nav" aria-label="Main">
       ${navItems().map(([k, label, icon, badge]) => `<a data-a="go" data-v="${k}" ${S.view === k ? 'aria-current="page"' : ''}>${ic(icon)}<span>${label}</span>${badge ? `<span class="badge">${badge}</span>` : ''}</a>`).join('')}
     </nav>
@@ -687,7 +708,7 @@ function vPipeline() {
   const cols = S.showLost ? STAGES : STAGES.filter((s) => s.k !== 'lost');
   return `
   <div class="page-h"><div><h1 class="h-d">Pipeline</h1><p>${isStaff() ? '<span class="only-d">Drag a card to move it to the next stage.</span><span class="only-m">Swipe between stages. Tap a lead to move it on.</span>' : 'Leads you are attached to.'}</p></div>
-    <div class="row"><button class="btn btn--sm" data-a="toggleLost">${S.showLost ? 'Hide' : 'Show'} lost (${D().leads.filter((l) => l.stage === 'lost').length})</button></div></div>
+    <div class="row"><button class="btn btn--sm" data-a="toggleLost">${S.showLost ? 'Hide' : 'Show'} dead leads (${D().leads.filter((l) => l.stage === 'lost').length})</button></div></div>
   <div class="board">
     ${cols.map((s) => { const items = L.filter((l) => l.stage === s.k).sort((a, b) => s.k === 'call' ? ms(a.callDueAt) - ms(b.callDueAt) : ms(b.updatedAt) - ms(a.updatedAt)); return `
       <section class="col" data-stage="${s.k}" style="--c:${s.c}" aria-label="${s.label}">
@@ -720,36 +741,54 @@ function wireBoard() {
 }
 
 function vLeads() {
-  let L = searchLeads(D().leads);
+  const all = searchLeads(D().leads);
+  const deadCount = all.filter((l) => l.stage === 'lost').length;
+  const dead = S.leadTab === 'dead';
+  let L = all.filter((l) => (dead ? l.stage === 'lost' : l.stage !== 'lost'));
   const f = S.f;
-  if (f.stage) L = L.filter((l) => l.stage === f.stage);
+  if (f.stage && !dead) L = L.filter((l) => l.stage === f.stage);
   if (f.source) L = L.filter((l) => l.source === f.source);
   if (f.service) L = L.filter((l) => String(l.service).includes(f.service));
   if (f.owner) L = L.filter((l) => l.ownerId === f.owner);
-  L = L.slice().sort((a, b) => ms(b.createdAt) - ms(a.createdAt));
+  L = L.slice().sort((a, b) => (dead ? ms(b.closedAt || b.updatedAt) - ms(a.closedAt || a.updatedAt) : ms(b.createdAt) - ms(a.createdAt)));
   const sel = (name, all, opts) => `<select class="input" data-filter="${name}" aria-label="${all}"><option value="">${all}</option>${opts.map(([v, t]) => `<option value="${esc(v)}" ${f[name] === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
-  return `
-  <div class="page-h"><div><h1 class="h-d">${isStaff() ? 'Leads' : 'My leads'}</h1><p>${L.length} of ${D().leads.length} leads${S.q ? ` matching “${esc(S.q)}”` : ''}</p></div></div>
-  <div class="filters">
-    ${sel('stage', 'All stages', STAGES.map((s) => [s.k, s.label]))}
-    ${sel('service', 'All services', SERVICES.map((s) => [s, s]))}
-    ${isStaff() ? sel('source', 'All sources', SOURCES.map((s) => [s, s])) : ''}
-    ${isStaff() ? sel('owner', 'Any owner', D().users.filter((u) => u.role !== 'partner').map((u) => [u.id, u.name])) : ''}
-    ${Object.values(f).some(Boolean) ? `<button class="btn btn--sm btn--ghost" data-a="clearFilters">Clear filters</button>` : ''}
-  </div>
-  <div class="card table-wrap">
-    ${L.length ? `<table class="t-leads">
+  const team = (l) => `<span class="av-stack">${l.ownerId ? av(l.ownerId, 26) : ''}${ids(l.partnerIds).map((p) => av(p, 26)).join('')}</span>`;
+  const who = (l) => `<td class="c-lead"><div style="font-weight:700">${esc(l.business)}</div><div class="muted" style="font-size:12.5px">${esc(l.pocName)}${l.pocEmail ? ' · ' + esc(l.pocEmail) : ''}</div></td>
+        <td class="c-svc"><div class="row wrap" style="gap:4px">${svcTags(l.service) || '<span class="muted">—</span>'}</div></td>`;
+  const table = dead
+    ? `<table class="t-leads">
+      <thead><tr><th>Lead</th><th>Service</th><th>Reason</th><th>Dead since</th><th>Team</th><th></th></tr></thead>
+      <tbody>${L.map((l) => `<tr data-a="openLead" data-id="${l.id}" tabindex="0">
+        ${who(l)}
+        <td class="c-next" style="max-width:260px"><div class="ell" style="font-size:13px">${esc(l.lostReason || 'No reason recorded')}</div><div class="muted" style="font-size:12px">Dead ${rel(l.closedAt || l.updatedAt)}</div></td>
+        <td class="c-date muted" style="white-space:nowrap">${dOnly(l.closedAt || l.updatedAt)}</td>
+        <td class="c-team">${team(l)}</td>
+        <td class="c-stage">${isStaff() ? `<button class="btn btn--sm" data-a="revive" data-id="${l.id}">Revive</button>` : chip('lost')}</td></tr>`).join('')}</tbody>
+    </table>`
+    : `<table class="t-leads">
       <thead><tr><th>Lead</th><th>Service</th><th>Stage</th><th>Next step</th>${isStaff() ? '<th>Source</th>' : ''}<th>Team</th><th>Created</th></tr></thead>
       <tbody>${L.map((l) => { const t = openTasks(l.id)[0]; return `<tr data-a="openLead" data-id="${l.id}" tabindex="0">
-        <td class="c-lead"><div style="font-weight:700">${esc(l.business)}</div><div class="muted" style="font-size:12.5px">${esc(l.pocName)}${l.pocEmail ? ' · ' + esc(l.pocEmail) : ''}</div></td>
-        <td class="c-svc"><div class="row wrap" style="gap:4px">${svcTags(l.service) || '<span class="muted">—</span>'}</div></td>
+        ${who(l)}
         <td class="c-stage">${chip(l.stage)}</td>
         <td class="c-next" style="max-width:240px">${sla(l) || (t ? `<div class="ell ${dueCls(t.dueAt)}" style="font-size:13px">${esc(t.title)}</div><div class="muted" style="font-size:12px">${rel(t.dueAt)} · ${esc(uname(t.assigneeId))}</div>` : '<span class="muted">—</span>')}</td>
         ${isStaff() ? `<td class="c-src"><span class="tag">${esc(l.source)}</span></td>` : ''}
-        <td class="c-team"><span class="av-stack">${l.ownerId ? av(l.ownerId, 26) : ''}${ids(l.partnerIds).map((p) => av(p, 26)).join('')}</span></td>
+        <td class="c-team">${team(l)}</td>
         <td class="c-date muted" style="white-space:nowrap">${rel(l.createdAt)}</td></tr>`; }).join('')}</tbody>
-    </table>` : `<div class="empty"><b>No leads here</b>${S.q || Object.values(f).some(Boolean) ? 'Try a different search or filter.' : 'New website enquiries land here automatically.'}</div>`}
-  </div>`;
+    </table>`;
+  const empty = dead
+    ? `<div class="empty"><b>No dead leads</b>Leads you mark as dead land here, ready to revive later.</div>`
+    : `<div class="empty"><b>No leads here</b>${S.q || Object.values(f).some(Boolean) ? 'Try a different search or filter.' : 'New website enquiries land here automatically.'}</div>`;
+  return `
+  <div class="page-h"><div><h1 class="h-d">${isStaff() ? 'Leads' : 'My leads'}</h1><p>${dead ? `${L.length} dead lead${L.length === 1 ? '' : 's'}. Revive one to put it back in the flow.` : `${L.length} active lead${L.length === 1 ? '' : 's'}`}${S.q ? ` matching “${esc(S.q)}”` : ''}</p></div>
+    <div class="seg" role="group" aria-label="Which leads"><button data-a="leadTab" data-v="active" aria-pressed="${!dead}">Active</button><button data-a="leadTab" data-v="dead" aria-pressed="${dead}">Dead leads (${deadCount})</button></div></div>
+  <div class="filters">
+    ${dead ? '' : sel('stage', 'All stages', STAGES.filter((x) => x.k !== 'lost').map((x) => [x.k, x.label]))}
+    ${sel('service', 'All services', SERVICES.map((x) => [x, x]))}
+    ${isStaff() ? sel('source', 'All sources', SOURCES.map((x) => [x, x])) : ''}
+    ${isStaff() ? sel('owner', 'Any owner', D().users.filter((u) => u.role !== 'partner').map((u) => [u.id, u.name])) : ''}
+    ${Object.values(f).some(Boolean) ? `<button class="btn btn--sm btn--ghost" data-a="clearFilters">Clear filters</button>` : ''}
+  </div>
+  <div class="card table-wrap">${L.length ? table : empty}</div>`;
 }
 
 function taskRow(t, showLead = true) {
@@ -810,6 +849,23 @@ function vTeam() {
   </table></div>`;
 }
 
+const emails = (v) => [...new Set(String(v || '').split(/[,;\s]+/).map((x) => x.trim().toLowerCase()).filter(Boolean))];
+const isEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+function rcptChips(v) {
+  const L = emails(v);
+  return L.length ? L.map((e) => `<span class="person">${esc(e)}<button type="button" data-a="removeRcpt" data-email="${esc(e)}" aria-label="Remove ${esc(e)}">×</button></span>`).join('') : '<span class="muted">No one yet. Add at least one email.</span>';
+}
+function rcptQuick(v) {
+  const L = emails(v);
+  return D().users.filter((u) => u.role !== 'partner' && u.active === 'yes' && u.email && !L.includes(u.email.toLowerCase()))
+    .map((u) => `<button type="button" class="btn btn--sm btn--ghost" data-a="addRcpt" data-email="${esc(u.email)}">${ic('plus', 14)} ${esc(u.name)}</button>`).join('');
+}
+function setRcpt(list) {
+  const h = $('[name=notifyEmails]'); if (!h) return;
+  h.value = emails(list.join(',')).join(', ');
+  $('[data-rcpt]').innerHTML = rcptChips(h.value);
+  $('[data-rcpt-quick]').innerHTML = rcptQuick(h.value);
+}
 function vSettings() {
   const s = D().settings, staff = D().users.filter((u) => u.role !== 'partner' && u.active === 'yes');
   const yn = (k, label, hint) => `<label class="field"><span>${label}</span><select class="input" name="${k}"><option value="yes" ${s[k] === 'yes' ? 'selected' : ''}>Yes</option><option value="no" ${s[k] !== 'yes' ? 'selected' : ''}>No</option></select>${hint ? `<small>${hint}</small>` : ''}</label>`;
@@ -819,7 +875,12 @@ function vSettings() {
     <section class="card"><div class="card__h"><h3>Lead routing</h3></div><div class="card__b grid2">
       <label class="field"><span>Website leads go to</span><select class="input" name="defaultOwnerId">${staff.map((u) => `<option value="${u.id}" ${s.defaultOwnerId === u.id ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select><small>This person (e.g. LEO) owns new website leads and gets the call task.</small></label>
       <label class="field"><span>Call TAT (minutes)</span><input class="input" name="tatMinutes" type="number" min="5" step="5" value="${esc(s.tatMinutes)}"><small>A reminder email goes out when a website lead is not called in time.</small></label>
-      <label class="field"><span>Also alert these emails</span><input class="input" name="notifyEmails" value="${esc(s.notifyEmails)}" placeholder="founder@kllctbls.com, leo@kllctbls.com"><small>New website leads and missed TATs. Comma separated.</small></label>
+      <div class="field" style="grid-column:1/-1"><span>Email reminders go to</span>
+        <input type="hidden" name="notifyEmails" value="${esc(emails(s.notifyEmails).join(', '))}">
+        <div class="rcpt" data-rcpt>${rcptChips(s.notifyEmails)}</div>
+        <div class="row wrap"><input class="input" type="email" data-rcpt-input placeholder="name@company.com" aria-label="Add a reminder email" style="flex:1;min-width:200px;width:auto"><button type="button" class="btn" data-a="addRcpt">${ic('plus', 16)} Add</button></div>
+        <div class="row wrap" style="gap:6px" data-rcpt-quick>${rcptQuick(s.notifyEmails)}</div>
+        <small>New website leads and missed call TATs. The lead's owner is always emailed too.</small></div>
       <label class="field"><span>Brochure follow-up (days)</span><input class="input" name="followupDays" type="number" min="1" value="${esc(s.followupDays)}"><small>A follow-up task is created this many days after the brochure is sent.</small></label>
     </div></section>
     <section class="card"><div class="card__h"><h3>Brochure & emails</h3></div><div class="card__b grid2">
@@ -871,7 +932,8 @@ function renderDrawer() {
       ${isFounder() ? `<button class="icon-btn" data-a="deleteLead" title="Delete lead" aria-label="Delete lead">${ic('trash', 17)}</button>` : ''}
       <button class="icon-btn" data-a="closeLead" aria-label="Close">${ic('x')}</button>
     </div>
-    ${l.stage === 'lost' ? `<div class="banner" style="background:var(--sunk);border-color:var(--line)">Lost${l.lostReason ? ': ' + esc(l.lostReason) : ''}</div>` : `<div class="steps">${FLOW.map((k, i) => `<div class="step ${i < cur ? 'done' : i === cur ? 'cur' : ''}"><i></i><span>${SM[k].label.replace(' (TAT)', '')}</span></div>`).join('')}</div>`}
+    ${isFounder() ? `<label class="row" style="gap:8px"><span class="muted" style="font-size:12px;font-weight:600;white-space:nowrap">Move to any stage</span><select class="input" style="min-height:32px;padding:4px 8px;max-width:220px" data-jump="${l.id}" aria-label="Move this lead to any stage">${STAGES.map((x) => `<option value="${x.k}" ${l.stage === x.k ? 'selected' : ''}>${x.label}</option>`).join('')}</select></label>` : ''}
+    ${l.stage === 'lost' ? `<div class="banner" style="background:var(--sunk);border-color:var(--line)">Dead lead${l.lostReason ? ': ' + esc(l.lostReason) : ''}</div>` : `<div class="steps">${FLOW.map((k, i) => `<div class="step ${i < cur ? 'done' : i === cur ? 'cur' : ''}"><i></i><span>${SM[k].label.replace(' (TAT)', '')}</span></div>`).join('')}</div>`}
   </div>
   <div class="dr-body">
     ${staff ? nextStep(l) : ''}
@@ -894,7 +956,7 @@ function renderDrawer() {
     </div></section>` : ''}
     <section class="card sec"><div class="card__b">
       <h4>Tasks ${staff ? `<button class="btn btn--sm btn--ghost" data-a="addTask">${ic('plus', 14)} Add task</button>` : ''}</h4>
-      ${tasks.length ? tasks.map((t) => taskRow(t, false)).join('') : '<div class="muted">No tasks on this lead.</div>'}
+      ${tasks.length ? taskTimeline(tasks) : '<div class="muted">No tasks on this lead.</div>'}
     </div></section>
     <section class="card sec"><div class="card__b">
       <h4>Notes & activity</h4>
@@ -905,6 +967,35 @@ function renderDrawer() {
       <div class="tl">${acts.map(tlItem).join('') || '<div class="muted">No activity yet.</div>'}</div>
     </div></section>
   </div>`;
+}
+/** Tasks on one lead, as a timeline: overdue, today, upcoming, then done. */
+function taskTimeline(list) {
+  const now = Date.now(), eod = new Date(); eod.setHours(23, 59, 59, 999);
+  const open = list.filter((t) => t.status === 'open').sort((a, b) => ms(a.dueAt) - ms(b.dueAt));
+  const done = list.filter((t) => t.status !== 'open').sort((a, b) => ms(b.doneAt || b.dueAt) - ms(a.doneAt || a.dueAt));
+  const groups = [
+    ['Overdue', 'late', open.filter((t) => ms(t.dueAt) < now)],
+    ['Today', 'today', open.filter((t) => ms(t.dueAt) >= now && ms(t.dueAt) <= eod)],
+    ['Upcoming', 'next', open.filter((t) => !(ms(t.dueAt) <= eod))],
+    ['Done', 'done', done],
+  ];
+  return `<ol class="ttl">${groups.filter((g) => g[2].length).map(([g, k, items]) => `<li class="ttl__g ttl__g--${k}"><span class="ttl__label">${g}</span><ol>${items.map((t) => ttlItem(t, k)).join('')}</ol></li>`).join('')}</ol>`;
+}
+function ttlItem(t, k) {
+  const canTick = isStaff() || t.assigneeId === me().id;
+  const open = t.status === 'open';
+  const when = open ? t.dueAt : (t.doneAt || t.dueAt);
+  const d = isNaN(ms(when)) ? null : new Date(when);
+  return `<li class="ttl__i ttl__i--${k}">
+    <time class="ttl__when"${d ? ` datetime="${esc(when)}"` : ''}>${d ? `<b>${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</b>${d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}` : '<b>—</b>'}</time>
+    <span class="ttl__dot" aria-hidden="true"></span>
+    <div class="ttl__body"><div class="row" style="align-items:flex-start;gap:10px">
+      <input type="checkbox" class="check" data-task="${t.id}" ${open ? '' : 'checked'} ${canTick ? '' : 'disabled'} aria-label="Mark ${esc(t.title)} done">
+      <div class="grow"><div class="task__t${open ? '' : ' ttl__done'}">${esc(t.title)}</div>
+        <div class="task__m"><span class="row" style="gap:6px">${av(t.assigneeId, 18)} ${esc(uname(t.assigneeId))}</span><span class="${open ? dueCls(t.dueAt) : ''}">${open ? 'Due ' + rel(t.dueAt) : (t.doneBy === 'auto' ? 'Closed by a stage move ' : 'Done ') + rel(t.doneAt)}</span></div></div>
+      ${isStaff() && open ? `<button class="icon-btn" data-a="editTask" data-id="${t.id}" title="Edit or reassign" aria-label="Edit task">${ic('edit', 15)}</button>` : ''}
+    </div></div>
+  </li>`;
 }
 function tlItem(a) {
   const m = { note: ['note', 'var(--brand-2)'], call: ['phone', 'var(--amber)'], email: ['mail', 'var(--pink)'], stage: ['arrow', 'var(--blue)'], partners: ['users', 'var(--teal)'], task: ['check', 'var(--green)'], created: ['star', 'var(--brand)'], alert: ['alert', 'var(--red)'], edit: ['edit', 'var(--muted)'] }[a.type] || ['note', 'var(--muted)'];
@@ -923,13 +1014,13 @@ function nextStep(l) {
     case 'brochure': return card('Next step · Brochure', `Email the brochure to ${poc}`, 'Send it from your inbox, then tick it off here. A follow-up task is created automatically.',
       `<button class="btn btn--primary" data-a="brochureSent">${ic('check', 16)} Brochure sent</button>${D().settings.brochureUrl ? `<button class="btn" data-a="copy" data-text="${esc(D().settings.brochureUrl)}">${ic('link', 16)} Copy brochure link</button>` : ''}`, l.pocEmail ? `<div class="contact"><a href="mailto:${esc(l.pocEmail)}?subject=${encodeURIComponent(l.business + ' × kllctbls')}&body=${encodeURIComponent('Hi ' + (l.pocName || '').split(' ')[0] + ',\n\nThanks for your interest in kllctbls. Here is our brochure: ' + (D().settings.brochureUrl || '') + '\n\n')}">${ic('mail')} Draft email to ${esc(l.pocEmail)}</a></div>` : '');
     case 'awaiting': return card('Next step · Waiting', 'Waiting for a reply', `Brochure sent ${rel(l.brochureSentAt)}. When ${poc} replies, set up the presentation.`,
-      `<button class="btn btn--primary" data-a="move" data-to="presentation">They replied → Presentation</button><button class="btn" data-a="move" data-to="brochure">Resend brochure</button><button class="btn btn--ghost" data-a="move" data-to="lost">Mark lost</button>`);
+      `<button class="btn btn--primary" data-a="move" data-to="presentation">They replied → Presentation</button><button class="btn" data-a="move" data-to="brochure">Resend brochure</button><button class="btn btn--ghost" data-a="move" data-to="lost">Dead lead</button>`);
     case 'presentation': return card('Next step · Presentation', l.presentationAt ? `Presentation ${dt(l.presentationAt)}` : 'Set up the presentation', 'Attach the partners joining, then move to the final call.',
-      `<button class="btn btn--primary" data-a="move" data-to="final">Presentation done → Final call</button><button class="btn" data-a="schedule">${ic('clock', 16)} ${l.presentationAt ? 'Reschedule' : 'Set date'}</button><button class="btn" data-a="partners">${ic('users', 16)} Partners</button><button class="btn btn--ghost" data-a="move" data-to="lost">Lost</button>`);
+      `<button class="btn btn--primary" data-a="move" data-to="final">Presentation done → Final call</button><button class="btn" data-a="schedule">${ic('clock', 16)} ${l.presentationAt ? 'Reschedule' : 'Set date'}</button><button class="btn" data-a="partners">${ic('users', 16)} Partners</button><button class="btn btn--ghost" data-a="move" data-to="lost">Dead lead</button>`);
     case 'final': return card('Next step · Final call', `Close ${esc(l.business)}`, 'Get the contract signed.',
-      `<button class="btn btn--good" data-a="move" data-to="won">✦ Contract signed</button><button class="btn btn--ghost" data-a="move" data-to="lost">Lost</button>`);
+      `<button class="btn btn--good" data-a="move" data-to="won">✦ Contract signed</button><button class="btn btn--ghost" data-a="move" data-to="lost">Dead lead</button>`);
     case 'won': return card('Client converted', `${esc(l.business)} signed ✦`, `Closed ${dOnly(l.closedAt)}${l.value ? ' · ' + esc(money(l.value)) : ''}.`, `<button class="btn" data-a="move" data-to="final">Reopen</button>`);
-    case 'lost': return card('Closed', 'Marked as lost', l.lostReason ? esc(l.lostReason) : 'No reason recorded.', `<button class="btn" data-a="move" data-to="brochure">Reopen → Email brochure</button><button class="btn" data-a="move" data-to="presentation">Reopen → Presentation</button>`);
+    case 'lost': return card('Dead lead', 'Marked as a dead lead', `${l.lostReason ? esc(l.lostReason) : 'No reason recorded.'} Revive it to put it back in the flow at any stage.`, `<button class="btn btn--primary" data-a="revive" data-id="${l.id}">Revive lead</button>`);
   }
   return '';
 }
@@ -938,9 +1029,15 @@ function nextStep(l) {
 function moveTo(l, to) {
   if (to === 'presentation') return presentModal(l, true);
   if (to === 'won') return modal({ title: 'Contract signed ✦', sub: `Nice work. Record the deal for ${esc(l.business)}.`, body: `<label class="field"><span>Deal value (optional)</span><input class="input" name="value" placeholder="$10,000" value="${esc(l.value)}"></label><label class="field"><span>Note (optional)</span><input class="input" name="note"></label>`, submit: 'Mark as signed', submitCls: 'btn--good', onSubmit: (f) => act('api_move', l.id, 'won', { value: f.value, note: f.note }).then(() => toast('Client converted ✦', 'good')) });
-  if (to === 'lost') return modal({ title: 'Mark as lost', sub: esc(l.business), body: `<label class="field"><span>Reason</span><select class="input" name="reason"><option>No response</option><option>Budget</option><option>Timing</option><option>Went with someone else</option><option>Not a fit</option><option>Other</option></select></label><label class="field"><span>Details (optional)</span><input class="input" name="details"></label>`, submit: 'Mark lost', onSubmit: (f) => act('api_move', l.id, 'lost', { lostReason: f.reason + (f.details ? ': ' + f.details : '') }) });
+  if (to === 'lost') return modal({ title: 'Mark as dead lead', sub: `${esc(l.business)} moves to Dead leads. You can revive it later.`, body: `<label class="field"><span>Reason</span><select class="input" name="reason"><option>No response</option><option>Budget</option><option>Timing</option><option>Went with someone else</option><option>Not a fit</option><option>Other</option></select></label><label class="field"><span>Details (optional)</span><input class="input" name="details"></label>`, submit: 'Mark as dead lead', onSubmit: (f) => act('api_move', l.id, 'lost', { lostReason: f.reason + (f.details ? ': ' + f.details : '') }).then(() => toast('Moved to Dead leads')) });
   if (to === 'awaiting' && l.stage === 'brochure') return act('api_markBrochureSent', l.id, '').then(() => toast('Brochure marked as sent'));
   return act('api_move', l.id, to, {}).then(() => toast(`Moved to ${SM[to].label}`));
+}
+function reviveModal(l) {
+  modal({ title: 'Revive lead', sub: `${esc(l.business)} goes back into the flow at the stage you pick, with a fresh task.`,
+    body: `<label class="field"><span>Revive at</span><select class="input" name="stage">${OPEN.map((k) => `<option value="${k}" ${k === 'brochure' ? 'selected' : ''}>${SM[k].label}</option>`).join('')}</select></label><label class="field"><span>Note (optional)</span><input class="input" name="note" placeholder="e.g. Came back asking about spring dates"></label>`,
+    submit: 'Revive lead', submitCls: 'btn--good',
+    onSubmit: (f) => act('api_move', l.id, f.stage, { note: f.note ? 'Revived: ' + f.note : 'Revived' }).then(() => toast(`Revived at ${SM[f.stage].label}`, 'good')) });
 }
 function partnerPicker(l) {
   const P = D().users.filter((u) => u.role === 'partner' && u.active === 'yes');
@@ -985,10 +1082,10 @@ function leadFormBody(l = {}) {
     <div class="field"><span>Service</span><div class="row wrap">${SERVICES.map((s) => `<label class="tag" style="height:34px;padding:0 10px;cursor:pointer;gap:6px"><input type="checkbox" name="svc" value="${s}" ${svc.includes(s) ? 'checked' : ''}> ${s}</label>`).join('')}</div></div>
     <label class="field"><span>POC name *</span><input class="input" name="pocName" required value="${esc(l.pocName)}"></label>
     <label class="field"><span>POC phone</span><input class="input" name="pocPhone" type="tel" value="${esc(l.pocPhone)}"></label>
-    <label class="field"><span>POC email</span><input class="input" name="pocEmail" type="email" value="${esc(l.pocEmail)}"></label>
+    <label class="field"><span>Email</span><input class="input" name="pocEmail" type="email" value="${esc(l.pocEmail)}"></label>
     <label class="field"><span>Source</span><select class="input" name="source">${SOURCES.map((s) => `<option ${(l.source || 'Manual') === s ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
     <label class="field"><span>Budget</span><input class="input" name="budget" value="${esc(l.budget)}" placeholder="Not sure yet"></label>
-    ${l.id ? `<label class="field"><span>Deal value</span><input class="input" name="value" value="${esc(l.value)}" placeholder="$"></label>` : `<label class="field"><span>Start at</span><select class="input" name="startStage"><option value="brochure">Email brochure (manual lead)</option><option value="call">Call within TAT</option></select></label>`}
+    ${l.id ? `<label class="field"><span>Deal value</span><input class="input" name="value" value="${esc(l.value)}" placeholder="$"></label>` : `<label class="field"><span>Start at</span><select class="input" name="startStage">${isFounder() ? STAGES.filter((x) => x.k !== 'lost').map((x) => `<option value="${x.k}" ${x.k === 'brochure' ? 'selected' : ''}>${x.label}${x.k === 'brochure' ? ' (default)' : ''}</option>`).join('') : '<option value="brochure">Email brochure (manual lead)</option><option value="call">Call within TAT</option>'}</select>${isFounder() ? '<small>Founders can start a lead at any stage.</small>' : ''}</label>`}
     <label class="field" style="grid-column:1/-1"><span>Notes / message</span><textarea class="input" name="message" rows="3">${esc(l.message)}</textarea></label>
   </div>`;
 }
@@ -1051,12 +1148,22 @@ const A = {
   closeModal: () => closeModal(),
   closeModalBg: (d, el, e) => { if (e.target === el) closeModal(); },
   toggleLost: () => { S.showLost = !S.showLost; renderView(); },
-  filterStage: (d) => { S.f = { stage: d.stage, source: '', service: '', owner: '' }; go('leads'); },
+  filterStage: (d) => { S.f = { stage: d.stage, source: '', service: '', owner: '' }; S.leadTab = 'active'; go('leads'); },
+  leadTab: (d) => { S.leadTab = d.v; S.f.stage = ''; renderView(); },
+  revive: (d) => reviveModal(lead(d.id)),
+  addRcpt: (d) => {
+    const inp = $('[data-rcpt-input]'), e = String(d.email || (inp && inp.value) || '').trim().toLowerCase();
+    if (!e) return;
+    if (!isEmail(e)) return toast('Enter a valid email address.', 'error');
+    setRcpt([...emails($('[name=notifyEmails]').value), e]);
+    if (!d.email && inp) inp.value = '';
+  },
+  removeRcpt: (d) => setRcpt(emails($('[name=notifyEmails]').value).filter((x) => x !== d.email)),
   clearFilters: () => { S.f = { stage: '', source: '', service: '', owner: '' }; renderView(); },
   taskScope: (d) => { S.taskScope = d.v; renderView(); },
   taskShow: (d) => { S.taskShow = d.v; renderView(); },
   copy: (d) => { (navigator.clipboard ? navigator.clipboard.writeText(d.text) : Promise.reject()).then(() => toast('Copied'), () => { prompt('Copy this:', d.text); }); },
-  newLead: () => modal({ title: 'New lead', sub: 'Manually added leads start at the Email brochure step.', body: leadFormBody({ source: 'Manual' }), wide: true, submit: 'Create lead',
+  newLead: () => modal({ title: 'New lead', sub: isFounder() ? 'Manual leads start at Email brochure unless you pick another stage.' : 'Manually added leads start at the Email brochure step.', body: leadFormBody({ source: 'Manual' }), wide: true, submit: 'Create lead',
     onSubmit: (f, form) => act('api_createLead', readLeadForm(form)).then(() => toast('Lead created', 'good')) }),
   editLead: () => { const l = lead(S.lead); modal({ title: 'Edit lead', sub: esc(l.id), body: leadFormBody(l), wide: true, submit: 'Save changes', onSubmit: (f, form) => { const d = readLeadForm(form); delete d.startStage; return act('api_updateLead', l.id, d).then(() => toast('Saved')); } }); },
   deleteLead: () => { const l = lead(S.lead); modal({ title: 'Delete this lead?', sub: `${esc(l.business)} and all of its tasks and notes will be removed for good.`, body: '', submit: 'Delete lead', submitCls: 'btn--warn', onSubmit: () => act('api_deleteLead', l.id).then(() => { closeLead(); toast('Lead deleted'); }) }); },
@@ -1109,12 +1216,14 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { if ($('#modal').innerHTML) { if ($('#modal [data-a=closeModal]')) closeModal(); } else if (S.lead) closeLead(); else $('#app') && $('#app').classList.remove('nav-open'); }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.lead-card, tr[data-a], .li[data-a]')) { e.preventDefault(); e.target.click(); }
+  if (e.key === 'Enter' && e.target.matches('[data-rcpt-input]')) { e.preventDefault(); A.addRcpt({}); }
   if (e.key === '/' && !e.target.closest('input, textarea, select') && $('#q')) { e.preventDefault(); $('#q').focus(); }
 });
 document.addEventListener('change', (e) => {
   const t = e.target;
   if (t.matches('.check[data-task]')) { act('api_toggleTask', t.dataset.task, t.checked).then(() => toast(t.checked ? 'Task done ✓' : 'Task reopened')).catch(() => { t.checked = !t.checked; }); }
   else if (t.matches('[data-filter]')) { S.f[t.dataset.filter] = t.value; renderView(); }
+  else if (t.matches('[data-jump]')) { const l = lead(t.dataset.jump), to = t.value; t.value = l.stage; if (to !== l.stage) moveTo(l, to); }
   else if (t.matches('[data-owner]')) { act('api_updateLead', t.dataset.owner, { ownerId: t.value }).then(() => toast('Owner updated')); }
   else if (t.matches('[data-role]')) { act('api_updateUser', t.dataset.role, { role: t.value }).then(() => toast('Role updated')); }
 });
@@ -1145,6 +1254,8 @@ document.addEventListener('submit', async (e) => {
       if (!f.text) return;
       await act('api_addNote', S.lead, f.text);
     } else if (kind === 'settings') {
+      const pending = $('[data-rcpt-input]', form);
+      if (pending && pending.value.trim()) { if (!isEmail(pending.value.trim())) throw new Error('That reminder email does not look right.'); A.addRcpt({}); }
       await act('api_saveSettings', formData(form)); toast('Settings saved', 'good');
     }
   } catch (ex) {
@@ -1230,7 +1341,7 @@ const MOCK = (() => {
     api_logout: () => true,
     api_bootstrap: () => boot(),
     api_changePassword: () => { db.users.find((x) => x.id === meId).mustChange = ''; return { token: 'preview' }; },
-    api_createLead: (t, d) => { const l = Object.assign({ id: 'KL-' + (1013 + db.leads.length), createdAt: iso(Date.now()), ownerId: 'U2', partnerIds: '' }, d); db.leads.unshift(l); stage(l, d.startStage === 'call' ? 'call' : 'brochure'); return boot(); },
+    api_createLead: (t, d) => { const l = Object.assign({ id: 'KL-' + (1013 + db.leads.length), createdAt: iso(Date.now()), ownerId: 'U2', partnerIds: '' }, d); db.leads.unshift(l); stage(l, d.startStage || 'brochure'); return boot(); },
     api_updateLead: (t, id, p) => { Object.assign(L(id), p); log(id, meId, 'edit', 'Updated ' + Object.keys(p).join(', '), 0); return boot(); },
     api_logCall: (t, id, o, note) => { log(id, meId, 'call', (o === 'picked' ? 'Call connected' : 'No answer') + (note ? ': ' + note : ''), 0); stage(L(id), o === 'picked' ? 'presentation' : 'brochure'); return boot(); },
     api_markBrochureSent: (t, id, note) => { log(id, meId, 'email', 'Brochure sent' + (note ? ': ' + note : ''), 0); stage(L(id), 'awaiting'); return boot(); },

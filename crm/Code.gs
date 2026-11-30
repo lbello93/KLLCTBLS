@@ -21,7 +21,7 @@ const SCHEMA = {
 
 const STAGE_LABEL = {
   call: 'Call (TAT)', brochure: 'Email brochure', awaiting: 'Awaiting reply',
-  presentation: 'Presentation', final: 'Final call', won: 'Contract signed', lost: 'Lost',
+  presentation: 'Presentation', final: 'Final call', won: 'Contract signed', lost: 'Dead lead',
 };
 const OPEN_STAGES = ['call', 'brochure', 'awaiting', 'presentation', 'final'];
 const ROLES = ['founder', 'team', 'partner'];
@@ -53,6 +53,7 @@ const DEFAULTS = {
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('Index')
     .setTitle('kllctbls CRM')
+    .setFaviconUrl('https://www.kllctbls.com/assets/img/icon-192.png')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover');
 }
 
@@ -270,7 +271,9 @@ function api_createLead(token, d) {
     if (!String(d.business || '').trim()) throw new Error('Business name is required.');
     if (!String(d.pocName || '').trim()) throw new Error('POC name is required.');
     if (!String(d.pocEmail || '').trim() && !String(d.pocPhone || '').trim()) throw new Error('Add a POC phone number or email.');
-    createLead_(d, u, d.startStage === 'call' ? 'call' : 'brochure');
+    // Founders may start a lead at any stage; everyone else at Email brochure (or Call).
+    const start = u.role === 'founder' && STAGE_LABEL[d.startStage] && d.startStage !== 'lost' ? d.startStage : (d.startStage === 'call' ? 'call' : 'brochure');
+    createLead_(d, u, start);
   });
 }
 
@@ -452,6 +455,12 @@ function api_updateUser(token, userId, patch) {
 function api_saveSettings(token, patch) {
   return mutate_(token, FOUNDER, () => {
     patch = patch || {};
+    if (Object.prototype.hasOwnProperty.call(patch, 'notifyEmails')) {
+      // Reminder recipients: keep valid addresses only, no duplicates.
+      const seen = {};
+      patch.notifyEmails = String(patch.notifyEmails || '').split(/[,;\s]+/).map((x) => x.trim().toLowerCase())
+        .filter((x) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x) && !seen[x] && (seen[x] = true)).join(', ');
+    }
     Object.keys(DEFAULTS).forEach((k) => { if (Object.prototype.hasOwnProperty.call(patch, k)) setSetting_(k, clip_(patch[k], 8000)); });
   });
 }
@@ -512,6 +521,7 @@ function transition_(lead, to, u, o) {
     lead.lostReason = clip_(o.lostReason, 500);
   }
   if (OPEN_STAGES.indexOf(to) >= 0) lead.closedAt = '';
+  if (to !== 'lost') lead.lostReason = ''; // revived
 
   update_('Leads', lead._row, lead);
   if (from) log_(lead.id, uid, 'stage', STAGE_LABEL[from] + ' → ' + STAGE_LABEL[to] + (o.note ? ' · ' + clip_(o.note, 1000) : ''));

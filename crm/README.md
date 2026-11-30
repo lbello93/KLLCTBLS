@@ -19,6 +19,10 @@ Manual lead ──────────────────────�
 - **Tasks:** each stage creates its own task automatically: the call, emailing the brochure, the reply follow-up, the presentation, and the final call. Moving a lead closes its open tasks.
 - **Partners:** external partners are attached at the Presentation stage.
 - **Custom tasks:** the founder or team can add tasks and assign them to themselves, any team member, or a partner attached to that lead.
+- **Dead leads:** marking a lead as a dead lead moves it to **Leads → Dead leads**. **Revive** puts it back into the flow at any open stage, with a fresh task.
+- **Skipping stages:** founders can start a new lead at any stage, and move any lead to any stage from the lead panel.
+- **Task timeline:** each lead's tasks show as a timeline in its panel: overdue, today, upcoming, then done.
+- **Reminder emails:** under **Settings → Email reminders go to**, founders can add as many recipients as they need. The lead's owner is always emailed too.
 - **Missed call alerts:** a check runs every 15 minutes. If a website lead hasn't been called within the TAT, it emails the lead owner and the alert list.
 
 ## Roles

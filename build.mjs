@@ -253,9 +253,15 @@ function footer() {
 </footer>`;
 }
 
+// Closing band on every page: the #ForTheHobby video from the home page, behind this page's own line and button.
+const bandVideo = `<div class="cta-band__media" aria-hidden="true">
+    <video muted loop playsinline preload="none" poster="/assets/video/forthehobby-poster.webp" data-bg-video data-src="/assets/video/forthehobby.mp4"></video>
+  </div>
+  <div class="cta-band__tint" aria-hidden="true"></div>`;
 function ctaBand(text, label = 'Book a call', href = '/contact/', holo = true) {
-  return `<section class="cta-band">
-  <div class="wrap cta-band__row">
+  return `<section class="cta-band cta-band--video">
+  ${bandVideo}
+  <div class="wrap cta-band__content">
     <h2>${text}</h2>
     <a href="${href}" class="btn btn--light${holo ? ' holo-cta' : ''}">${label}</a>
   </div>
@@ -559,10 +565,7 @@ pages.push({
     passSteps(),
     about(),
     `<section class="cta-band cta-band--home cta-band--video">
-  <div class="cta-band__media" aria-hidden="true">
-    <video muted loop playsinline preload="none" poster="/assets/video/forthehobby-poster.webp" data-bg-video data-src="/assets/video/forthehobby.mp4"></video>
-  </div>
-  <div class="cta-band__tint" aria-hidden="true"></div>
+  ${bandVideo}
   <div class="wrap cta-band__content">
     <h2>#ForTheHobby</h2>
     <p>Sign up to get the show on the road!</p>
