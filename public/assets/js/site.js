@@ -37,9 +37,12 @@
   function countUp(el) {
     const target = parseFloat(el.dataset.count) || 0;
     const str = (el.dataset.prefix || '') + target.toLocaleString('en-US') + (el.dataset.suffix || '');
-    el.setAttribute('aria-label', str);
     el.classList.add('roll');
     el.textContent = '';
+    // Screen readers read this plain value; the rolling digits below are hidden from them.
+    const sr = document.createElement('span');
+    sr.className = 'sr-only'; sr.textContent = str;
+    el.appendChild(sr);
     let d = 0;
     const cols = [];
     [...str].forEach((c) => {
@@ -443,6 +446,19 @@
     return { play() { want = true; go(); }, pause() { want = false; v.pause(); } };
   };
 
+  /* Pause / play button for anything that moves on its own for more than 5 seconds (WCAG 2.2.2). */
+  const ICO_PAUSE = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+  const ICO_PLAY = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>';
+  const motionBtn = (host, what, onChange) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'motion-btn';
+    let paused = false;
+    const draw = () => { const l = (paused ? 'Play ' : 'Pause ') + what; b.innerHTML = paused ? ICO_PLAY : ICO_PAUSE; b.setAttribute('aria-label', l); b.title = l; };
+    b.addEventListener('click', () => { paused = !paused; draw(); onChange(paused); });
+    draw(); host.appendChild(b);
+    return () => paused;
+  };
+
   /* ───────── Home hero video: portrait or landscape file, plays only on screen ───────── */
   const heroV = $('[data-hero-video]');
   if (heroV) {
@@ -452,10 +468,11 @@
     if (v && !reduce) {
       v.addEventListener('playing', () => heroV.classList.add('is-playing'), { once: true });
       const ap = autoplay(v, matchMedia('(max-aspect-ratio: 1/1)').matches ? v.dataset.srcM : v.dataset.src);
+      const stopped = motionBtn(heroV, 'background video', (p) => (p ? ap.pause() : ap.play()));
       if ('IntersectionObserver' in window) {
-        new IntersectionObserver(([e]) => { if (e.isIntersecting) ap.play(); else ap.pause(); }).observe(heroV);
+        new IntersectionObserver(([e]) => { if (e.isIntersecting && !stopped()) ap.play(); else ap.pause(); }).observe(heroV);
       } else ap.play();
-      document.addEventListener('visibilitychange', () => { if (document.hidden) ap.pause(); else if (heroV.getBoundingClientRect().bottom > 0) ap.play(); });
+      document.addEventListener('visibilitychange', () => { if (document.hidden) ap.pause(); else if (!stopped() && heroV.getBoundingClientRect().bottom > 0) ap.play(); });
     }
   }
 
@@ -463,11 +480,15 @@
   $$('[data-bg-video]').forEach((v) => {
     if (reduce || !('IntersectionObserver' in window)) return; // poster only
     let ap = null;
+    const stopped = motionBtn(v.closest('section') || v.parentNode, 'background video', (p) => { if (!ap) return; p ? ap.pause() : ap.play(); });
     new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { if (!ap) ap = autoplay(v, v.dataset.src); ap.play(); }
+      if (e.isIntersecting && !stopped()) { if (!ap) ap = autoplay(v, v.dataset.src); ap.play(); }
       else if (ap) ap.pause();
     }, { rootMargin: '200px 0px' }).observe(v);
   });
+
+  /* ───────── Brand marquee: pausable ───────── */
+  $$('.marquee').forEach((m) => { if (!reduce) motionBtn(m, 'scrolling brands', (p) => m.classList.toggle('is-paused', p)); });
 
   /* ───────── Home: pack tear ───────── */
   const pack = $('[data-pack]');

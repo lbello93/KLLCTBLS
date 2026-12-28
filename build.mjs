@@ -242,12 +242,13 @@ function footer() {
     <nav aria-label="Company">
       <ul>
         <li><a href="/portfolio/">Portfolio</a></li>
-        <li><a href="/contact/">Contact Us</a></li>
+        <li><a href="/contact/">Book a call</a></li>
         <li><a href="mailto:${SITE.email}">${SITE.email}</a></li>
       </ul>
     </nav>
     <div>
       <p class="site-footer__legal">© 2026 kllctbls. All rights reserved.<br>Based in the U.S. · shows nationwide</p>
+      <p class="site-footer__legal site-footer__policies">${[['/privacy/', 'Privacy Policy'], ['/accessibility/', 'Accessibility']].filter(([h]) => pages.some((p) => p.path === h)).map(([h, l]) => `<a href="${h}">${l}</a>`).join(' · ')}</p>
     </div>
   </div>
 </footer>`;
@@ -805,7 +806,7 @@ pages.push({
             <label class="field"><span class="field__label">Phone</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(555) 018-2245"></label>
           </div>
           <fieldset class="field" style="gap:10px">
-            <legend class="field__label" style="margin-bottom:10px">What do you need? * <span style="text-transform:none;letter-spacing:0;opacity:.7">(pick all that apply)</span></legend>
+            <legend class="field__label" style="margin-bottom:10px">What do you need? * <span style="text-transform:none;letter-spacing:0">(pick all that apply)</span></legend>
             <div class="need-chips">
               <label class="need-chip" style="--c:var(--coral)"><input type="checkbox" name="need" value="Sponsorship"><span>Sponsorship</span></label>
               <label class="need-chip" style="--c:var(--pink)"><input type="checkbox" name="need" value="Design"><span>Design</span></label>
@@ -844,6 +845,46 @@ pages.push({
 </section>
 
 ${ctaBand('Keep the iconic brands coming back', 'See sponsorship', '/sponsorship/', false)}`,
+});
+
+// Accessibility Statement
+const POLICY_DATE = 'December 29, 2026';
+function legalPage({ slug, name, title, description, intro, sections }) {
+  pages.push({
+    file: `${slug}/index.html`, path: `/${slug}/`, current: `/${slug}/`, title, description,
+    ld: [orgLd, { '@type': 'WebPage', name, url: abs(`/${slug}/`), about: { '@id': ORG_ID } }, crumbs([['Home', '/'], [name, `/${slug}/`]])],
+    body: `<section class="legal">
+  <div class="legal__in">
+    <span class="eyebrow eyebrow--sm">Last updated ${POLICY_DATE}</span>
+    <h1>${name}</h1>
+    <p class="lede">${intro}</p>
+    ${sections.map(([h, html]) => `<h2>${h}</h2>\n    ${html}`).join('\n    ')}
+  </div>
+</section>`,
+  });
+}
+const mail = `<a href="mailto:${SITE.email}">${SITE.email}</a>`;
+
+legalPage({
+  slug: 'accessibility', name: 'Accessibility Statement', title: 'Accessibility Statement | kllctbls',
+  description: 'kllctbls is committed to making our website usable by everyone, including people with disabilities. Read our accessibility statement and how to reach us.',
+  intro: 'kllctbls wants everyone to be able to use our website, including people with disabilities. We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.2, Level AA, the standard commonly used for ADA website accessibility.',
+  sections: [
+    ['What we have done', `<ul>
+      <li>Every page works with a keyboard, with a visible focus outline and a "Skip to content" link</li>
+      <li>Pages use clear headings, landmarks and labels for screen readers</li>
+      <li>Images have text descriptions, and decorative images and videos are hidden from screen readers</li>
+      <li>Text and buttons meet WCAG colour contrast levels</li>
+      <li>Videos and scrolling content that move on their own have a pause button, and none of them play sound</li>
+      <li>If your device is set to reduce motion, background videos and animations stay still</li>
+      <li>The contact form has labels, clear error messages and works with screen readers</li>
+      <li>The site works on phones, and you can zoom up to 400% without losing content</li>
+      <li>We test with automated accessibility checks and by hand with a keyboard</li>
+    </ul>`],
+    ['Interactive extras', `<p>Some playful features, such as the tear-open card pack and the swinging show pass on the home page, can also be used with a keyboard. Everything they show is available elsewhere on the site as plain text.</p>`],
+    ['Need help or found a problem?', `<p>If anything on our website is hard to use, email ${mail} and tell us the page and the problem. We'll reply within two business days, and we can send you the information in another format or help you over email or a call.</p>`],
+    ['Ongoing work', `<p>Accessibility is ongoing. We review the site when we add new content and fix issues as we find them.</p>`],
+  ],
 });
 
 // 404
